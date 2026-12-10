@@ -7,8 +7,8 @@ app.use(express.json());
 // Initialize Redis client for standard commands
 const redisClient = createClient({ url: 'redis://localhost:6373' });
 
-// Separate client specifically to listen to key expiration events
-// Redis is single threaded, so listening blocks fetching/setting/etc
+// A connection in subscriber mode can't also run GET/SET 
+// so listening for key expiration events gets its own client
 const subscriberClient = redisClient.duplicate();
 
 // open TCP network connection btwn Node and Redis server instance
