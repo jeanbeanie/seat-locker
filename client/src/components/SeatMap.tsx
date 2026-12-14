@@ -1,9 +1,9 @@
 import { useState } from 'react';
+import SeatButton from './SeatButton';
 
+export type UiStatus = 'idle' | 'holding' | 'error' | 'success';
 
-type UiStatus = 'idle' | 'holding' | 'error' | 'success';
-
-type SeatId = typeof SEATS[number];
+export type SeatId = typeof SEATS[number];
  
 type LockApiResponse = {ok:true;expiresAt:number} | {ok:false; code: 'SEAT_TAKEN'|'INVALID'; message:string};
 
@@ -79,21 +79,13 @@ export default function SeatMap() {
       <div style={{ display: 'flex', gap: '8px', margin: '20px 0' }}>
         {/* Simple Seat Map Visual Buttons */}
         {SEATS.map((seat) => (
-          <button 
+          <SeatButton
             key={seat}
-            disabled={uiStatus === 'success'}
-            onClick={() => handleSeatClick(seat)}
-            style={{
-              padding: '12px',
-              backgroundColor: selectedSeat === seat 
-                ? (uiStatus === 'error' ? 'red' : 'green') 
-                : '#ccc',
-              color: selectedSeat === seat ? '#fff' : '#000',
-              cursor: 'pointer'
-            }}
-          >
-            {seat}
-          </button>
+            seat={seat}
+            isSelected={selectedSeat === seat}
+            status={uiStatus}
+            onSelect={()=> handleSeatClick(seat)}
+          />
         ))}
       </div>
       
