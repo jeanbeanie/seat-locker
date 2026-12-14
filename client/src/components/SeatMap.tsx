@@ -1,4 +1,14 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import SeatButton from './SeatButton';
+
+export type UiStatus = 'idle' | 'holding' | 'error' | 'success';
+
+export type SeatId = typeof SEATS[number];
+ 
+type LockApiResponse = {ok:true;expiresAt:number} | {ok:false; code: 'SEAT_TAKEN'|'INVALID'; message:string};
+
+const SEATS = ['orch:A:1', 'orch:A:2', 'orch:A:3'] as const;
+
 
 export default function SeatMap() {
   // demo values
@@ -7,13 +17,13 @@ export default function SeatMap() {
   const [selectedSeat, setSelectedSeat] = useState<string | null>(null);
 
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
-  const [uiStatus, setUiStatus] = useState<'idle' | 'holding' | 'error' | 'success'>('idle');
+  const [uiStatus, setUiStatus] = useState<UiStatus>('idle');
   const [errorMessage, setErrorMessage] = useState("");
 
   //const { formatTime } = useInventoryTimer({ expiresAt, onExpire: handleLockExpired });
   const formatTime = () => "PLACEHOLDER TIME LEFT";
 
-  const handleSeatClick = async (seatId: string) => {
+  const handleSeatClick = async (seatId: SeatId) => {
     //seat clicked they already hold, do nothing
     if (selectedSeat === seatId && uiStatus === "holding") return;
     
@@ -27,7 +37,8 @@ export default function SeatMap() {
       }
 
       // POST request to lock seat
-      // const data = await response.json();
+      // const data: LockApiResponse = await response.json();
+       
       // if response isnt ok set error, remove seat and expire
       // lock success: set expired and uiStatus
       setUiStatus('holding');
@@ -62,26 +73,19 @@ export default function SeatMap() {
     setErrorMessage("");
   }
 
+
   return(
     <div style={{ padding: '24px'}}>
       <div style={{ display: 'flex', gap: '8px', margin: '20px 0' }}>
         {/* Simple Seat Map Visual Buttons */}
-        {['orch:A:1', 'orch:A:2', 'orch:A:3'].map((seat) => (
-          <button 
+        {SEATS.map((seat) => (
+          <SeatButton
             key={seat}
-            disabled={uiStatus === 'success'}
-            onClick={() => handleSeatClick(seat)}
-            style={{
-              padding: '12px',
-              backgroundColor: selectedSeat === seat 
-                ? (uiStatus === 'error' ? 'red' : 'green') 
-                : '#ccc',
-              color: selectedSeat === seat ? '#fff' : '#000',
-              cursor: 'pointer'
-            }}
-          >
-            {seat}
-          </button>
+            seat={seat}
+            isSelected={selectedSeat === seat}
+            status={uiStatus}
+            onSelect={()=> handleSeatClick(seat)}
+          />
         ))}
       </div>
       
